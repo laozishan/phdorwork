@@ -24,38 +24,6 @@ The app is designed for reflection and discussion, not for making a final life d
 - Print / Save as PDF
 - Fully client-side; no backend required
 
-## How to run
-
-Open `index.html` directly in a browser.
-
-Or use a local server:
-
-```bash
-python -m http.server 8000
-```
-
-Then open:
-
-```text
-http://localhost:8000
-```
-
-## Deploy with GitHub Pages
-
-1. Push this repository to GitHub.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose:
-   - Source: `Deploy from a branch`
-   - Branch: `main`
-   - Folder: `/root`
-4. Save.
-
-Your app will be available at:
-
-```text
-https://YOUR_USERNAME.github.io/YOUR_REPO_NAME/
-```
-
 ## Disclaimer
 
 PathFit is a self-reflection and career decision-support prototype. It is not a psychological diagnosis, clinical tool, or official career assessment.

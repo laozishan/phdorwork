@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PathFit — PhD vs Work Decision Assistant</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --phd: #4f46e5;
+      --work: #059669;
+      --risk: #dc2626;
+      --uncertain: #d97706;
+      --soft-phd: #eef2ff;
+      --soft-work: #ecfdf5;
+      --soft-risk: #fef2f2;
+      --soft-uncertain: #fffbeb;
+      --shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(79, 70, 229, 0.14), transparent 28%),
+        radial-gradient(circle at top right, rgba(5, 150, 105, 0.13), transparent 28%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-size: 22px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--phd), var(--work));
+      box-shadow: 0 10px 30px rgba(79, 70, 229, 0.25);
+      position: relative;
+    }
+
+    .logo::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: white;
+      right: 7px;
+      top: 7px;
+      opacity: 0.94;
+    }
+
+    .tag {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(229, 231, 235, 0.8);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+    }
+
+    .hero-main {
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      bottom: -90px;
+      width: 250px;
+      height: 250px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.16), rgba(5, 150, 105, 0.14));
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 5vw, 64px);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+      max-width: 760px;
+    }
+
+    .subtitle {
+      margin: 22px 0 0;
+      color: #4b5563;
+      font-size: 18px;
+      line-height: 1.65;
+      max-width: 700px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 30px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 20px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: white;
+      box-shadow: 0 12px 28px rgba(23, 32, 51, 0.20);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 36px rgba(23, 32, 51, 0.26);
+    }
+
+    .btn-ghost {
+      background: white;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .btn-ghost:hover {
+      background: #f9fafb;
+    }
+
+    .hero-side {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mini-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 8px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .sample-output {
+      border-radius: 18px;
+      padding: 18px;
+      background: #111827;
+      color: white;
+      margin-top: auto;
+    }
+
+    .sample-output h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .sample-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .sample-metric {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .sample-metric strong {
+      display: block;
+      font-size: 22px;
+      margin-top: 3px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .assessment-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .sidebar {
+      padding: 22px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .progress-wrap {
+      margin: 18px 0;
+      background: #eef2f7;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--phd), var(--work));
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .section-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .section-item {
+      padding: 12px;
+      border-radius: 14px;
+      background: #f9fafb;
+      color: #4b5563;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+
+    .section-item.active {
+      color: var(--ink);
+      background: var(--soft-phd);
+      border-color: #c7d2fe;
+      font-weight: 800;
+    }
+
+    .questions {
+      padding: 26px;
+    }
+
+    .question-card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: white;
+      margin-bottom: 14px;
+    }
+
+    .question-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .q-text {
+      font-weight: 750;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .q-num {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .scale {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+    }
+
+    .scale label {
+      border: 1px solid var(--line);
+      background: #f9fafb;
+      padding: 12px 8px;
+      text-align: center;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      font-weight: 800;
+      color: #4b5563;
+      position: relative;
+    }
+
+    .scale input {
+      display: none;
+    }
+
+    .scale label:hover {
+      border-color: #a5b4fc;
+      background: #f5f7ff;
+    }
+
+    .scale label.selected {
+      background: #111827;
+      color: white;
+      border-color: #111827;
+      transform: translateY(-1px);
+    }
+
+    .scale-caption {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .assessment-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .notice {
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: var(--soft-uncertain);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-weight: 650;
+      display: none;
+      margin-top: 14px;
+    }
+
+    .result-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .result-hero {
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .verdict {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 850;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .verdict.phd { background: var(--soft-phd); color: #3730a3; }
+    .verdict.work { background: var(--soft-work); color: #047857; }
+    .verdict.risk { background: var(--soft-risk); color: #b91c1c; }
+    .verdict.mixed { background: var(--soft-uncertain); color: #b45309; }
+
+    .result-hero h2 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 46px);
+      letter-spacing: -0.05em;
+      line-height: 1;
+    }
+
+    .result-hero p {
+      color: #4b5563;
+      font-size: 17px;
+      line-height: 1.65;
+      margin: 18px 0 0;
+      max-width: 760px;
+    }
+
+    .donut {
+      width: 180px;
+      height: 180px;
+      border-radius: 999px;
+      background: conic-gradient(var(--phd) 0deg, var(--work) 120deg, var(--uncertain) 230deg, var(--risk) 315deg, #e5e7eb 315deg);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.04);
+    }
+
+    .donut-inner {
+      width: 126px;
+      height: 126px;
+      border-radius: 999px;
+      background: white;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 12px;
+      font-weight: 850;
+      line-height: 1.1;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .score-card {
+      padding: 20px;
+      border-radius: 20px;
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+    }
+
+    .score-label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .score-value {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      margin-top: 6px;
+    }
+
+    .meter {
+      height: 9px;
+      background: #eef2f7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .meter span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+    }
+
+    .meter.phd span { background: var(--phd); }
+    .meter.work span { background: var(--work); }
+    .meter.risk span { background: var(--risk); }
+    .meter.uncertain span { background: var(--uncertain); }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    .panel h3 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin: 0;
+      color: #4b5563;
+      line-height: 1.75;
+    }
+
+    .action-plan {
+      padding: 26px;
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 16px;
+      border-radius: 16px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+    }
+
+    .step-num {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: #111827;
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .step p {
+      margin: 0;
+      color: #4b5563;
+      line-height: 1.55;
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 850px) {
+      .hero, .assessment-layout, .result-hero, .panel-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .score-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .donut {
+        width: 140px;
+        height: 140px;
+      }
+
+      .donut-inner {
+        width: 98px;
+        height: 98px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 20px, 1120px);
+        padding-top: 16px;
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .hero-main, .questions, .result-hero {
+        padding: 22px;
+      }
+
+      .scale {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      .scale label {
+        padding: 10px 4px;
+      }
+
+      .score-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      header, .footer-actions, .assessment-actions, .hero {
+        display: none !important;
+      }
+
+      .screen {
+        display: block !important;
+      }
+
+      .card, .score-card {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <div>PathFit</div>
+          <div class="tag">PhD vs Work Decision Assistant</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" onclick="resetApp()">Reset</button>
+    </header>
+
+    <main id="home" class="screen active">
+      <section class="hero">
+        <div class="card hero-main">
+          <h1>Should I do a PhD, or work first?</h1>
+          <p class="subtitle">
+            A structured self-assessment that compares your research fit, work fit,
+            risk level, and uncertainty. It does not make the decision for you — it helps
+            you see what the decision depends on.
+          </p>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="goToAssessment()">Start assessment →</button>
+            <button class="btn btn-ghost" onclick="fillDemo()">Try demo result</button>
+          </div>
+        </div>
+
+        <aside class="card hero-side">
+          <div>
+            <div class="mini-title">What it evaluates</div>
+            <div class="pill-row">
+              <span class="pill">Research motivation</span>
+              <span class="pill">Work motivation</span>
+              <span class="pill">Autonomy</span>
+              <span class="pill">Emotional resilience</span>
+              <span class="pill">Financial pressure</span>
+              <span class="pill">Supervisor fit</span>
+            </div>
+          </div>
+
+          <div class="sample-output">
+            <h3>Example output</h3>
+            <div class="sample-grid">
+              <div class="sample-metric">PhD Fit<strong>76</strong></div>
+              <div class="sample-metric">Work Fit<strong>58</strong></div>
+              <div class="sample-metric">Risk<strong>67</strong></div>
+              <div class="sample-metric">Uncertainty<strong>71</strong></div>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <main id="assessment" class="screen">
+      <section class="assessment-layout">
+        <aside class="card sidebar">
+          <div class="mini-title">Assessment</div>
+          <h2 style="margin: 6px 0 0; letter-spacing: -0.04em;">Answer honestly</h2>
+          <p class="small-note">
+            1 = strongly disagree, 5 = strongly agree. The result is a decision-support summary, not a clinical or career diagnosis.
+          </p>
+          <div class="progress-wrap">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+          <div id="progressText" class="tag">0 / 23 answered</div>
+          <div class="section-list" id="sectionList"></div>
+        </aside>
+
+        <section class="card questions">
+          <div id="questionContainer"></div>
+          <div id="missingNotice" class="notice">Please answer all questions before generating your result.</div>
+          <div class="assessment-actions">
+            <button class="btn btn-ghost" onclick="showScreen('home')">← Back</button>
+            <button class="btn btn-primary" onclick="calculateAndShow()">Generate result →</button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <main id="result" class="screen">
+      <section class="result-layout">
+        <div class="card result-hero">
+          <div>
+            <div id="verdictPill" class="verdict mixed">Result</div>
+            <h2 id="resultTitle">Your decision profile</h2>
+            <p id="resultSummary"></p>
+          </div>
+          <div class="donut">
+            <div class="donut-inner" id="donutText">PathFit<br/>Result</div>
+          </div>
+        </div>
+
+        <div class="score-grid">
+          <div class="score-card">
+            <div class="score-label">PhD Fit</div>
+            <div class="score-value" id="phdScore">0</div>
+            <div class="meter phd"><span id="phdMeter"></span></div>
+          </div>
+          <div class="score-card">
+            <div class="score-label">Work Fit</div>
+            <div class="score-value" id="workScore">0</div>
+            <div class="meter work"><span id="workMeter"></span></div>
+          </div>
+          <div class="score-card">
+            <div class="score-label">Risk Level</div>
+            <div class="score-value" id="riskScore">0</div>
+            <div class="meter risk"><span id="riskMeter"></span></div>
+          </div>
+          <div class="score-card">
+            <div class="score-label">Uncertainty</div>
+            <div class="score-value" id="uncertaintyScore">0</div>
+            <div class="meter uncertain"><span id="uncertaintyMeter"></span></div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="card panel">
+            <h3>Top strengths</h3>
+            <ul id="strengthsList"></ul>
+          </div>
+          <div class="card panel">
+            <h3>Main risks</h3>
+            <ul id="risksList"></ul>
+          </div>
+        </div>
+
+        <div class="card action-plan">
+          <h3 style="margin: 0;">Recommended next steps</h3>
+          <div class="steps" id="stepsList"></div>
+          <p class="small-note">
+            Note: This tool should support reflection and discussion. Final decisions should also consider supervisor quality,
+            funding, visa/residence constraints, mental health, market opportunities, and the specific PhD contract.
+          </p>
+          <div class="footer-actions">
+            <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+            <button class="btn btn-ghost" onclick="showScreen('assessment')">Edit answers</button>
+            <button class="btn btn-ghost" onclick="resetApp()">Start over</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const sections = [
+      { id: "research", label: "Research Fit" },
+      { id: "work", label: "Work Fit" },
+      { id: "autonomy", label: "Autonomy & Discipline" },
+      { id: "resilience", label: "Emotional Resilience" },
+      { id: "constraints", label: "External Constraints" }
+    ];
+
+    const questions = [
+      { id: "q1", section: "research", text: "I enjoy spending weeks or months thinking about an unclear problem.", dim: "research" },
+      { id: "q2", section: "research", text: "I can tolerate not knowing whether my work will lead to a useful result.", dim: "research" },
+      { id: "q3", section: "research", text: "I often feel curious about why something works, not only how to use it.", dim: "research" },
+      { id: "q4", section: "research", text: "I enjoy reading papers or technical materials even when nobody asks me to.", dim: "research" },
+      { id: "q5", section: "research", text: "I feel motivated by creating new knowledge.", dim: "research" },
+
+      { id: "q6", section: "work", text: "I prefer tasks with clearer goals, deadlines, and deliverables.", dim: "work" },
+      { id: "q7", section: "work", text: "I enjoy seeing my work quickly used by real users or teams.", dim: "work" },
+      { id: "q8", section: "work", text: "I care a lot about career growth, salary, and market opportunities.", dim: "work" },
+      { id: "q9", section: "work", text: "I like working with cross-functional teams.", dim: "work" },
+      { id: "q10", section: "work", text: "I feel energized by practical problem-solving.", dim: "work" },
+
+      { id: "q11", section: "autonomy", text: "I can make progress even when no one pushes me.", dim: "autonomy" },
+      { id: "q12", section: "autonomy", text: "I can break a vague goal into small concrete steps.", dim: "autonomy" },
+      { id: "q13", section: "autonomy", text: "I can keep working through long periods of slow progress.", dim: "autonomy" },
+      { id: "q14", section: "autonomy", text: "I am good at managing my own schedule.", dim: "autonomy" },
+
+      { id: "q15", section: "resilience", text: "I handle criticism, rejection, or failure relatively well.", dim: "resilience" },
+      { id: "q16", section: "resilience", text: "I can stay emotionally stable when progress is invisible for a long time.", dim: "resilience" },
+      { id: "q17", section: "resilience", text: "I do not easily compare myself with others.", dim: "resilience" },
+      { id: "q18", section: "resilience", text: "I can ask for help when I feel stuck.", dim: "resilience" },
+
+      { id: "q19", section: "constraints", text: "I currently have strong financial pressure.", dim: "financialPressure", riskPositive: true },
+      { id: "q20", section: "constraints", text: "I have a clear career goal that requires or strongly benefits from a PhD.", dim: "phdGoal" },
+      { id: "q21", section: "constraints", text: "I already have a supportive supervisor or research environment.", dim: "supervisorFit" },
+      { id: "q22", section: "constraints", text: "I would regret not trying a PhD.", dim: "phdRegret" },
+      { id: "q23", section: "constraints", text: "I would regret delaying work experience for several years.", dim: "workRegret", riskPositive: true }
+    ];
+
+    let answers = {};
+
+    function scoreTo100(avg) {
+      return Math.round(((avg - 1) / 4) * 100);
+    }
+
+    function avg(idsOrDim) {
+      const values = questions
+        .filter(q => q.dim === idsOrDim)
+        .map(q => answers[q.id])
+        .filter(v => typeof v === "number");
+      if (!values.length) return 0;
+      return values.reduce((a, b) => a + b, 0) / values.length;
+    }
+
+    function one(id) {
+      return answers[id] || 0;
+    }
+
+    function clamp(n) {
+      return Math.max(0, Math.min(100, Math.round(n)));
+    }
+
+    function calculateScores() {
+      const research = scoreTo100(avg("research"));
+      const work = scoreTo100(avg("work"));
+      const autonomy = scoreTo100(avg("autonomy"));
+      const resilience = scoreTo100(avg("resilience"));
+      const financialPressure = scoreTo100(avg("financialPressure"));
+      const phdGoal = scoreTo100(avg("phdGoal"));
+      const supervisorFit = scoreTo100(avg("supervisorFit"));
+      const phdRegret = scoreTo100(avg("phdRegret"));
+      const workRegret = scoreTo100(avg("workRegret"));
+
+      const phdFit = clamp(
+        research * 0.34 +
+        autonomy * 0.22 +
+        resilience * 0.16 +
+        phdGoal * 0.16 +
+        supervisorFit * 0.07 +
+        phdRegret * 0.05
+      );
+
+      const workFit = clamp(
+        work * 0.42 +
+        financialPressure * 0.18 +
+        workRegret * 0.18 +
+        (100 - phdGoal) * 0.10 +
+        (100 - supervisorFit) * 0.05 +
+        autonomy * 0.07
+      );
+
+      const risk = clamp(
+        financialPressure * 0.28 +
+        (100 - resilience) * 0.25 +
+        (100 - supervisorFit) * 0.22 +
+        Math.abs(phdFit - workFit) < 15 ? 15 : 0 +
+        workRegret * 0.10 +
+        (100 - autonomy) * 0.15
+      );
+
+      const uncertainty = clamp(
+        (100 - Math.abs(phdFit - workFit)) * 0.45 +
+        (100 - phdGoal) * 0.20 +
+        (100 - supervisorFit) * 0.15 +
+        workRegret * 0.10 +
+        financialPressure * 0.10
+      );
+
+      return {
+        research, work, autonomy, resilience,
+        financialPressure, phdGoal, supervisorFit, phdRegret, workRegret,
+        phdFit, workFit, risk, uncertainty
+      };
+    }
+
+    function getResultType(s) {
+      if (s.phdFit >= 70 && s.phdFit >= s.workFit + 10 && s.risk < 60) {
+        return {
+          key: "strongPhd",
+          pill: "Strong PhD Fit",
+          className: "phd",
+          title: "Strong PhD fit",
+          summary: "Your answers suggest a strong fit for doctoral training: you seem motivated by long-term inquiry, independent thinking, and knowledge creation. The main task is to confirm that the supervisor, funding, and research environment are also healthy."
+        };
+      }
+
+      if (s.phdFit >= 65 && s.risk >= 60) {
+        return {
+          key: "phdRisk",
+          pill: "PhD Fit, High Risk",
+          className: "risk",
+          title: "PhD fit, but high risk",
+          summary: "You may be intellectually and motivationally suited to a PhD, but the current risk profile is high. The decision should focus less on ability and more on supervision quality, emotional sustainability, financial pressure, and first-year exit options."
+        };
+      }
+
+      if (s.workFit >= 68 && s.workFit >= s.phdFit + 10) {
+        return {
+          key: "workFirst",
+          pill: "Work First",
+          className: "work",
+          title: "Work first may be safer",
+          summary: "Your current profile leans toward practical output, clearer goals, faster feedback, or market-facing growth. This does not mean you cannot do a PhD later; it suggests that work experience may help you clarify your long-term direction."
+        };
+      }
+
+      return {
+        key: "mixed",
+        pill: "Mixed / Need Experiment",
+        className: "mixed",
+        title: "Mixed profile — test before deciding",
+        summary: "Your answers are mixed. A fixed yes/no decision may be premature. The safest next step is a structured experiment: compare a real PhD environment with a realistic work alternative, then review your reaction after a short trial period."
+      };
+    }
+
+    function getStrengths(s) {
+      const strengths = [];
+      if (s.research >= 70) strengths.push("Strong curiosity and tolerance for abstract or unclear problems.");
+      if (s.autonomy >= 70) strengths.push("Good self-management and ability to make progress without constant external pressure.");
+      if (s.resilience >= 70) strengths.push("Relatively strong emotional resilience when facing criticism, rejection, or slow progress.");
+      if (s.work >= 70) strengths.push("Strong practical problem-solving orientation and motivation to create visible outcomes.");
+      if (s.supervisorFit >= 70) strengths.push("Current supervisor or research environment appears supportive.");
+      if (s.phdGoal >= 70) strengths.push("Clearer reason for why a PhD may matter for your future path.");
+      if (!strengths.length) strengths.push("You show a balanced profile, but no single dimension is currently dominant.");
+      return strengths.slice(0, 5);
+    }
+
+    function getRisks(s) {
+      const risks = [];
+      if (s.financialPressure >= 60) risks.push("Financial pressure may make a long PhD path emotionally and practically harder.");
+      if (s.resilience < 55) risks.push("Long periods of rejection, uncertainty, or invisible progress may become draining.");
+      if (s.supervisorFit < 55) risks.push("Supervisor or research-environment fit is unclear; this is one of the highest-risk PhD variables.");
+      if (s.phdGoal < 55) risks.push("The long-term reason for doing a PhD is not yet clear enough.");
+      if (s.workRegret >= 60) risks.push("There may be significant regret about delaying work experience or market entry.");
+      if (Math.abs(s.phdFit - s.workFit) < 12) risks.push("The two paths are close in score, so the decision is sensitive to context.");
+      if (!risks.length) risks.push("No major red flag appears from this questionnaire, but real-world fit still depends on the specific offer and environment.");
+      return risks.slice(0, 5);
+    }
+
+    function getSteps(type, s) {
+      if (type.key === "strongPhd") {
+        return [
+          ["Validate the environment", "Ask about supervision style, meeting frequency, publication expectations, funding stability, and graduation timeline."],
+          ["Define a first-year review point", "Set measurable criteria for whether the PhD is working after 6–12 months."],
+          ["Protect optionality", "Keep a simple industry-facing CV and maintain contact with non-academic opportunities."]
+        ];
+      }
+
+      if (type.key === "phdRisk") {
+        return [
+          ["Do not decide only from motivation", "Your issue may not be suitability; it may be risk management. Check funding, supervisor fit, and emotional sustainability first."],
+          ["Negotiate a trial structure", "Clarify whether leaving after the first year is possible and what administrative or financial consequences exist."],
+          ["Run a 4-week research test", "Read papers, define a mini research question, write a short report, and observe whether the process energizes or drains you."]
+        ];
+      }
+
+      if (type.key === "workFirst") {
+        return [
+          ["Choose work that preserves learning", "Prioritize research-adjacent, AI, data, product, engineering, or analytical roles rather than purely repetitive work."],
+          ["Set a re-evaluation date", "After 12–18 months, reassess whether a PhD still feels necessary for your goals."],
+          ["Compare real options", "Compare the actual PhD offer with actual job options, not with idealized versions of either path."]
+        ];
+      }
+
+      return [
+        ["Create two real scenarios", "Talk to current PhD students and people in jobs you might take. Write down what their daily life actually looks like."],
+        ["Run a mini PhD simulation", "For one month, read papers, define a problem, and produce a small research memo without external structure."],
+        ["Track emotional signal", "Notice which path produces curiosity and calm, and which path produces avoidance, fear, or pressure."]
+      ];
+    }
+
+    function renderSections() {
+      const sectionList = document.getElementById("sectionList");
+      sectionList.innerHTML = sections.map((s, i) => `
+        <div class="section-item" id="section-${s.id}">
+          ${i + 1}. ${s.label}
+        </div>
+      `).join("");
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questionContainer");
+      container.innerHTML = questions.map((q, index) => `
+        <div class="question-card" data-section="${q.section}">
+          <div class="question-top">
+            <div class="q-text">${q.text}</div>
+            <div class="q-num">${index + 1} / ${questions.length}</div>
+          </div>
+          <div class="scale">
+            ${[1,2,3,4,5].map(v => `
+              <label id="${q.id}-${v}" onclick="setAnswer('${q.id}', ${v})">
+                <input type="radio" name="${q.id}" value="${v}" />
+                ${v}
+              </label>
+            `).join("")}
+          </div>
+          <div class="scale-caption">
+            <span>Strongly disagree</span>
+            <span>Strongly agree</span>
+          </div>
+        </div>
+      `).join("");
+      updateProgress();
+    }
+
+    function setAnswer(qid, value) {
+      answers[qid] = value;
+      [1,2,3,4,5].forEach(v => {
+        const label = document.getElementById(`${qid}-${v}`);
+        if (label) label.classList.toggle("selected", v === value);
+      });
+      document.getElementById("missingNotice").style.display = "none";
+      saveAnswers();
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answered = Object.keys(answers).length;
+      const pct = Math.round(answered / questions.length * 100);
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("progressText").textContent = `${answered} / ${questions.length} answered`;
+
+      sections.forEach(section => {
+        const sectionQs = questions.filter(q => q.section === section.id);
+        const answeredSection = sectionQs.filter(q => answers[q.id]).length;
+        const el = document.getElementById(`section-${section.id}`);
+        if (el) {
+          el.classList.toggle("active", answeredSection > 0 && answeredSection < sectionQs.length);
+          if (answeredSection === sectionQs.length) {
+            el.innerHTML = `✓ ${section.label}`;
+            el.classList.remove("active");
+            el.style.background = "#ecfdf5";
+            el.style.borderColor = "#bbf7d0";
+            el.style.fontWeight = "800";
+          } else {
+            const idx = sections.findIndex(s => s.id === section.id) + 1;
+            el.innerHTML = `${idx}. ${section.label}`;
+            el.style.background = "";
+            el.style.borderColor = "";
+            el.style.fontWeight = "";
+          }
+        }
+      });
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goToAssessment() {
+      showScreen("assessment");
+    }
+
+    function calculateAndShow() {
+      if (Object.keys(answers).length < questions.length) {
+        document.getElementById("missingNotice").style.display = "block";
+        return;
+      }
+
+      const s = calculateScores();
+      const type = getResultType(s);
+      renderResult(s, type);
+      showScreen("result");
+    }
+
+    function setMeter(id, value) {
+      document.getElementById(id).style.width = value + "%";
+    }
+
+    function renderResult(s, type) {
+      const pill = document.getElementById("verdictPill");
+      pill.className = `verdict ${type.className}`;
+      pill.textContent = type.pill;
+
+      document.getElementById("resultTitle").textContent = type.title;
+      document.getElementById("resultSummary").textContent = type.summary;
+      document.getElementById("donutText").innerHTML = `${type.pill}<br/><span style="font-size: 12px; color: #6b7280;">Decision profile</span>`;
+
+      document.getElementById("phdScore").textContent = s.phdFit;
+      document.getElementById("workScore").textContent = s.workFit;
+      document.getElementById("riskScore").textContent = s.risk;
+      document.getElementById("uncertaintyScore").textContent = s.uncertainty;
+
+      setMeter("phdMeter", s.phdFit);
+      setMeter("workMeter", s.workFit);
+      setMeter("riskMeter", s.risk);
+      setMeter("uncertaintyMeter", s.uncertainty);
+
+      document.getElementById("strengthsList").innerHTML = getStrengths(s).map(x => `<li>${x}</li>`).join("");
+      document.getElementById("risksList").innerHTML = getRisks(s).map(x => `<li>${x}</li>`).join("");
+
+      document.getElementById("stepsList").innerHTML = getSteps(type, s).map((step, i) => `
+        <div class="step">
+          <div class="step-num">${i + 1}</div>
+          <div>
+            <strong>${step[0]}</strong>
+            <p>${step[1]}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function saveAnswers() {
+      localStorage.setItem("pathfit_answers", JSON.stringify(answers));
+    }
+
+    function loadAnswers() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("pathfit_answers") || "{}");
+        answers = saved || {};
+      } catch {
+        answers = {};
+      }
+    }
+
+    function restoreSelectedLabels() {
+      Object.entries(answers).forEach(([qid, value]) => {
+        const label = document.getElementById(`${qid}-${value}`);
+        if (label) label.classList.add("selected");
+      });
+      updateProgress();
+    }
+
+    function resetApp() {
+      answers = {};
+      localStorage.removeItem("pathfit_answers");
+      renderSections();
+      renderQuestions();
+      showScreen("home");
+    }
+
+    function fillDemo() {
+      const demo = {
+        q1: 5, q2: 4, q3: 5, q4: 4, q5: 5,
+        q6: 3, q7: 4, q8: 4, q9: 3, q10: 4,
+        q11: 4, q12: 4, q13: 3, q14: 3,
+        q15: 3, q16: 2, q17: 2, q18: 4,
+        q19: 4, q20: 4, q21: 2, q22: 5, q23: 4
+      };
+      answers = demo;
+      saveAnswers();
+      const s = calculateScores();
+      const type = getResultType(s);
+      renderResult(s, type);
+      showScreen("result");
+    }
+
+    renderSections();
+    renderQuestions();
+    loadAnswers();
+    restoreSelectedLabels();
+  </script>
+</body>
+</html>
